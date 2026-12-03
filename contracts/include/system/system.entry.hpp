@@ -117,12 +117,6 @@ public:
                                        const asset& from_cpu);
    [[eosio::action]] void refund(const name& owner);
    [[eosio::action]] void claimrewards(const name owner);
-   [[eosio::action]] void linkauth(name account, name code, name type, name requirement,
-                                   eosio::binary_extension<name> authorized_by);
-   [[eosio::action]] void unlinkauth(name account, name code, name type, eosio::binary_extension<name> authorized_by);
-   [[eosio::action]] void updateauth(name account, name permission, name parent, system_origin::authority auth,
-                                     eosio::binary_extension<name> authorized_by);
-   [[eosio::action]] void deleteauth(name account, name permission, eosio::binary_extension<name> authorized_by);
    [[eosio::action]] void setabi(const name& account, const std::vector<char>& abi,
                                  const eosio::binary_extension<std::string>& memo);
    [[eosio::action]] void setcode(const name& account, uint8_t vmtype, uint8_t vmversion, const std::vector<char>& code,
@@ -148,13 +142,11 @@ public:
    using claimrewards_action = eosio::action_wrapper<"claimrewards"_n, &system_contract::claimrewards>;
    using close_action        = eosio::action_wrapper<"close"_n, &system_contract::close>;
    using delegatebw_action   = eosio::action_wrapper<"delegatebw"_n, &system_contract::delegatebw>;
-   using deleteauth_action   = eosio::action_wrapper<"deleteauth"_n, &system_contract::deleteauth>;
    using deposit_action      = eosio::action_wrapper<"deposit"_n, &system_contract::deposit>;
    using donatetorex_action  = eosio::action_wrapper<"donatetorex"_n, &system_contract::donatetorex>;
    using enforcebal_action   = eosio::action_wrapper<"enforcebal"_n, &system_contract::enforcebal>;
    using giftram_action      = eosio::action_wrapper<"giftram"_n, &system_contract::giftram>;
    using init_action         = eosio::action_wrapper<"init"_n, &system_contract::init>;
-   using linkauth_action     = eosio::action_wrapper<"linkauth"_n, &system_contract::linkauth>;
    using mvfrsavings_action  = eosio::action_wrapper<"mvfrsavings"_n, &system_contract::mvfrsavings>;
    using mvtosavings_action  = eosio::action_wrapper<"mvtosavings"_n, &system_contract::mvtosavings>;
    using newaccount2_action  = eosio::action_wrapper<"newaccount2"_n, &system_contract::newaccount2>;
@@ -175,9 +167,7 @@ public:
    using transfer_action     = eosio::action_wrapper<"transfer"_n, &system_contract::transfer>;
    using undelegatebw_action = eosio::action_wrapper<"undelegatebw"_n, &system_contract::undelegatebw>;
    using ungiftram_action    = eosio::action_wrapper<"ungiftram"_n, &system_contract::ungiftram>;
-   using unlinkauth_action   = eosio::action_wrapper<"unlinkauth"_n, &system_contract::unlinkauth>;
    using unstaketorex_action = eosio::action_wrapper<"unstaketorex"_n, &system_contract::unstaketorex>;
-   using updateauth_action   = eosio::action_wrapper<"updateauth"_n, &system_contract::updateauth>;
    using voteproducer_action = eosio::action_wrapper<"voteproducer"_n, &system_contract::voteproducer>;
    using voteupdate_action   = eosio::action_wrapper<"voteupdate"_n, &system_contract::voteupdate>;
    using withdraw_action     = eosio::action_wrapper<"withdraw"_n, &system_contract::withdraw>;

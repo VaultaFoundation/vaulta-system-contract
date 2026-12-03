@@ -488,28 +488,6 @@ void system_contract::claimrewards(const name owner) {
    swapexcess_action(get_self(), {{get_self(), "active"_n}}).send(owner, eos_balance);
 }
 
-void system_contract::linkauth(name account, name code, name type, name requirement,
-                               binary_extension<name> authorized_by) {
-   require_auth(account);
-   linkauth_action("eosio"_n, {{account, "active"_n}}).send(account, code, type, requirement, authorized_by);
-}
-
-void system_contract::unlinkauth(name account, name code, name type, binary_extension<name> authorized_by) {
-   require_auth(account);
-   unlinkauth_action("eosio"_n, {{account, "active"_n}}).send(account, code, type, authorized_by);
-}
-
-void system_contract::updateauth(name account, name permission, name parent, authority auth,
-                                 binary_extension<name> authorized_by) {
-   require_auth(account);
-   updateauth_action("eosio"_n, {{account, "active"_n}}).send(account, permission, parent, std::cref(auth), authorized_by);
-}
-
-void system_contract::deleteauth(name account, name permission, binary_extension<name> authorized_by) {
-   require_auth(account);
-   deleteauth_action("eosio"_n, {{account, "active"_n}}).send(account, permission, authorized_by);
-}
-
 void system_contract::setabi(const name& account, const std::vector<char>& abi,
                              const binary_extension<std::string>& memo) {
    require_auth(account);
