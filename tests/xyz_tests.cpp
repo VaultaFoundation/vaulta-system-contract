@@ -1454,78 +1454,33 @@ BOOST_FIXTURE_TEST_CASE( misc, eosio_system_tester ) try {
         );
     }
 
-    // linkauth
+    // linkauth, unlinkauth, updateauth and deleteauth
     {
-        BOOST_REQUIRE_EXCEPTION(
-            base_tester::push_action( xyz_name, "linkauth"_n, user2, mutable_variant_object()
-                ("account",    user)
-                ("code",       xyz_name)
-                ("type",       "transfer"_n)
-                ("requirement", "active"_n)
-            ),
-            missing_auth_exception,
-            fc_exception_message_is("missing authority of user")
-        );
-
-        base_tester::push_action( xyz_name, "linkauth"_n, user, mutable_variant_object()
-            ("account",    user)
-            ("code",       xyz_name)
-            ("type",       "transfer"_n)
-            ("requirement", "active"_n)
-        );
-    }
-
-    // unlinkauth
-    {
-        BOOST_REQUIRE_EXCEPTION(
-            base_tester::push_action( xyz_name, "unlinkauth"_n, user2, mutable_variant_object()
-                ("account",    user)
-                ("code",       xyz_name)
-                ("type",       "transfer"_n)
-            ),
-            missing_auth_exception,
-            fc_exception_message_is("missing authority of user")
-        );
-
-        base_tester::push_action( xyz_name, "unlinkauth"_n, user, mutable_variant_object()
-            ("account",    user)
-            ("code",       xyz_name)
-            ("type",       "transfer"_n)
-        );
-    }
-
-    // updateauth and deleteauth
-    {
-        BOOST_REQUIRE_EXCEPTION(
-            base_tester::push_action( xyz_name, "updateauth"_n, user2, mutable_variant_object()
-                ("account",    user)
-                ("permission", "test"_n)
-                ("parent",     "active"_n)
-                ("auth",       authority(1, {key_weight{get_public_key(user, "active"), 1}}))
-            ),
-            missing_auth_exception,
-            fc_exception_message_is("missing authority of user")
-        );
-
-        base_tester::push_action( xyz_name, "updateauth"_n, user, mutable_variant_object()
-            ("account",    user)
-            ("permission", "test"_n)
-            ("parent",     "active"_n)
-            ("auth",       authority(1, {key_weight{get_public_key(user, "active"), 1}}))
-        );
+        auto push_raw = [&]( name act, const bytes& data ) {
+            signed_transaction trx;
+            trx.actions.emplace_back( vector<permission_level>{{user, config::active_name}}, xyz_name, act, data );
+            set_transaction_headers( trx );
+            trx.sign( get_private_key( user, "active" ), control->get_chain_id() );
+            push_transaction( trx );
+        };
+        const uint64_t no_action = 8000000000000000000ull;
 
         BOOST_REQUIRE_EXCEPTION(
-            base_tester::push_action( xyz_name, "deleteauth"_n, user2, mutable_variant_object()
-                ("account",    user)
-                ("permission", "test"_n)
-            ),
-            missing_auth_exception,
-            fc_exception_message_is("missing authority of user")
+            push_raw( "linkauth"_n, fc::raw::pack( linkauth{ user, xyz_name, "transfer"_n, config::active_name } ) ),
+            eosio_assert_code_exception, eosio_assert_code_is( no_action )
         );
-
-        base_tester::push_action( xyz_name, "deleteauth"_n, user, mutable_variant_object()
-            ("account",    user)
-            ("permission", "test"_n)
+        BOOST_REQUIRE_EXCEPTION(
+            push_raw( "unlinkauth"_n, fc::raw::pack( unlinkauth{ user, xyz_name, "transfer"_n } ) ),
+            eosio_assert_code_exception, eosio_assert_code_is( no_action )
+        );
+        BOOST_REQUIRE_EXCEPTION(
+            push_raw( "updateauth"_n, fc::raw::pack( updateauth{ user, config::owner_name, {},
+                authority( get_public_key( user, "active" ) ) } ) ),
+            eosio_assert_code_exception, eosio_assert_code_is( no_action )
+        );
+        BOOST_REQUIRE_EXCEPTION(
+            push_raw( "deleteauth"_n, fc::raw::pack( deleteauth{ user, "test"_n } ) ),
+            eosio_assert_code_exception, eosio_assert_code_is( no_action )
         );
     }
 
